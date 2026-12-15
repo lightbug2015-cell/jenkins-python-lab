@@ -38,10 +38,39 @@ if [ -f requirements.txt ]; then
  sh '.venv/bin/python smoke.py'
  }
  }
+
+ stage('Lint') {
+ steps {
+ sh '''
+ set -eu
+.venv/bin/python -m ruff check .
+.venv/bin/python -m ruff format --check .
+ '''
+ }
+ }
+ stage('Test') {
+ steps {
+ sh '''
+ set -eu
+mkdir -p reports
+.venv/bin/python -m pytest \\
+--junitxml=reports/junit.xml \\
+--cov=app \\
+--cov-report=term-missing \\
+--cov-report=html:reports/coverage
+ '''
+ }
+ }
+
+
  }
  post {
- success { echo 'Python pipeline succeeded.' }
- failure { echo 'Python pipeline failed; inspect the stage log.' }
- always { echo "Finished build ${env.BUILD_NUMBER}." }
-  }
+always {
+ junit testResults: 'reports/junit.xml', allowEmptyResults:
+true
+ archiveArtifacts artifacts: 'reports/**',
+allowEmptyArchive: true
+ }
+ success { echo 'Quality gates passed.' }
+ f
 }
