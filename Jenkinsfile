@@ -9,7 +9,8 @@ tools {
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'main', url: 'https://github.com/managedkaos/calculator.git'
+                git branch: 'main', 
+                url: 'https://github.com/managedkaos/java-calculator.git'
             }
         }
 
