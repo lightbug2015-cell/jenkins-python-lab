@@ -1,10 +1,15 @@
 pipeline {
     agent any
 
+tools {
+    maven 'Maven3.10.3'
+}
+
+
     stages {
         stage('Checkout') {
             steps {
-                checkout scm
+                git branch: 'main', url: 'https://github.com/managedkaos/calculator.git'
             }
         }
 
